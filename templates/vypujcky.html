@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Historie výpůjček</h1>
+<div class="card">
+    <div class="toolbar">
+        <form method="GET" action="/vypujcky" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input type="text" name="hledat" placeholder="Hledat čtenáře nebo knihu..." value="{{ hledat }}" style="width:250px; padding:8px 12px; border:1.5px solid #ddd; border-radius:7px; font-size:13px;">
+            <div style="display:flex; gap:4px;">
+                <button type="submit" name="filtr" value="vse" class="btn {% if filtr == 'vse' %}btn-primary{% else %}btn-gray{% endif %}">Vše</button>
+                <button type="submit" name="filtr" value="po_terminu" class="btn {% if filtr == 'po_terminu' %}btn-primary{% else %}btn-gray{% endif %}" style="color:{% if filtr != 'po_terminu' %}#e74c3c{% endif %}">⚠️ Po termínu</button>
+                <button type="submit" name="filtr" value="pujcene" class="btn {% if filtr == 'pujcene' %}btn-primary{% else %}btn-gray{% endif %}">📖 Půjčené</button>
+                <button type="submit" name="filtr" value="vracene" class="btn {% if filtr == 'vracene' %}btn-primary{% else %}btn-gray{% endif %}">✅ Vrácené</button>
+            </div>
+        </form>
+        <button class="btn btn-add" onclick="document.getElementById('modalVypujcka').classList.add('open')">+ Nová výpůjčka</button>
+    </div>
+
+    <table>
+        <colgroup>
+            <col style="width:36px">
+            <col style="width:18%">
+            <col style="width:22%">
+            <col style="width:100px">
+            <col style="width:100px">
+            <col style="width:auto">
+            <col style="width:140px">
+        </colgroup>
+        <thead>
+            <tr><th>#</th><th>Čtenář</th><th>Kniha</th><th>Půjčeno</th><th>Vráceno</th><th>Stav</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for v in vypujcky %}
+            {% set dnu = v[6]|int %}
+            <tr style="{% if v[5] == 'pujcena' and dnu > 14 %}background:#fff5f5;{% endif %}">
+                <td class="nowrap">{{ v[0] }}</td>
+                <td class="nowrap">{{ v[1] }}</td>
+                <td class="nowrap">{{ v[2] }}</td>
+                <td class="nowrap">{{ v[3]|datum }}</td>
+                <td class="nowrap">{{ v[4]|datum }}</td>
+                <td style="vertical-align:middle;">
+                    {% if v[5] == 'pujcena' %}
+                        {% if dnu > 14 %}<span style="color:#e74c3c; font-weight:600;">⚠️ Po termínu ({{ dnu - 14 }} dní)</span>
+                        {% else %}<span style="color:orange; font-weight:600;">📖 Půjčená (zbývá {{ 14 - dnu }} dní)</span>{% endif %}
+                    {% else %}<span style="color:green; font-weight:600;">✅ Vrácená</span>{% endif %}
+                </td>
+                <td class="nowrap">
+                    <div style="display:flex; gap:6px;">
+                        {% if v[5] == 'pujcena' %}<a href="/vypujcky/vratit/{{ v[0] }}" class="btn btn-success">Vrátit</a>{% endif %}
+                        <a href="/vypujcky/smazat/{{ v[0] }}" class="btn btn-danger" onclick="return confirm('Smazat?')">Smazat</a>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" style="color:#aaa; text-align:center; padding:20px;">Žádné výpůjčky</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal nová výpůjčka -->
+<div class="modal-overlay" id="modalVypujcka">
+    <div class="modal">
+        <h2>Nová výpůjčka</h2>
+        <form action="/vypujcky/pridat" method="POST">
+            <div class="modal-row">
+                <label>Čtenář:</label>
+                <input type="text" id="ctenarSearch" placeholder="Začni psát jméno..." autocomplete="off" oninput="filtrujCtenare(this.value)" style="margin-bottom:4px;">
+                <select name="ctenar_id" id="ctenarSelect" required size="5" style="border-radius:7px; border:1.5px solid #ddd; font-size:13px; padding:4px;">
+                    {% for c in ctenari %}<option value="{{ c[0] }}">{{ c[1] }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="modal-row" style="margin-top:10px;">
+                <label>Kniha:</label>
+                <input type="text" id="knihaSearch" placeholder="Začni psát název..." autocomplete="off" oninput="filtrujKnihy(this.value)" style="margin-bottom:4px;">
+                <select name="kniha_id" id="knihaSelect" required size="5" style="border-radius:7px; border:1.5px solid #ddd; font-size:13px; padding:4px;">
+                    {% for k in dostupne_knihy %}<option value="{{ k[0] }}">{{ k[1] }} — {{ k[2] }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-add">Půjčit</button>
+                <button type="button" class="btn btn-gray" onclick="document.getElementById('modalVypujcka').classList.remove('open')">Zrušit</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+const vsichniCtenari = [...document.querySelectorAll('#ctenarSelect option')].map(o => ({v: o.value, t: o.text}));
+const vsechnyKnihy = [...document.querySelectorAll('#knihaSelect option')].map(o => ({v: o.value, t: o.text}));
+
+function filtrujCtenare(q) {
+    const sel = document.getElementById('ctenarSelect');
+    const filtered = vsichniCtenari.filter(o => o.t.toLowerCase().includes(q.toLowerCase()));
+    sel.innerHTML = filtered.map(o => `<option value="${o.v}">${o.t}</option>`).join('');
+}
+
+function filtrujKnihy(q) {
+    const sel = document.getElementById('knihaSelect');
+    const filtered = vsechnyKnihy.filter(o => o.t.toLowerCase().includes(q.toLowerCase()));
+    sel.innerHTML = filtered.map(o => `<option value="${o.v}">${o.t}</option>`).join('');
+}
+</script>
+{% endblock %}

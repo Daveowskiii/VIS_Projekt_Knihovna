@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Knihy</h1>
+<div class="card">
+    <div class="toolbar">
+        <form method="GET" action="/knihy" style="display:flex; gap:8px;">
+            <input class="search-input" type="text" name="hledat" placeholder="Hledat název nebo autora..." value="{{ hledat }}" style="width:260px; padding:8px 12px; border:1.5px solid #ddd; border-radius:7px; font-size:13px;">
+            <button type="submit" class="btn btn-primary">Hledat</button>
+            {% if hledat %}<a href="/knihy" class="btn btn-gray">Zrušit</a>{% endif %}
+        </form>
+        <button class="btn btn-add" onclick="document.getElementById('modalKniha').classList.add('open')">+ Přidat knihu</button>
+    </div>
+    <table>
+        <colgroup>
+            <col style="width:36px">
+            <col style="width:22%">
+            <col style="width:17%">
+            <col style="width:52px">
+            <col style="width:95px">
+            <col style="width:15%">
+            <col style="width:95px">
+            <col style="width:205px">
+        </colgroup>
+        <thead>
+            <tr><th>#</th><th>Název</th><th>Autor</th><th>Rok</th><th>Stav</th><th>Půjčeno komu</th><th>Vrátit do</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for kniha in knihy %}
+            <tr>
+                <td class="nowrap">{{ kniha[0] }}</td>
+                <td class="nowrap">{{ kniha[1] }}</td>
+                <td class="nowrap">{{ kniha[2] }}</td>
+                <td class="nowrap">{{ kniha[3] }}</td>
+                <td class="nowrap">
+                    {% if kniha[4] == 'dostupna' %}<span style="color:green; font-weight:600;">✅ Dostupná</span>
+                    {% else %}<span style="color:orange; font-weight:600;">📖 Půjčená</span>{% endif %}
+                </td>
+                <td class="nowrap">{{ kniha[5] if kniha[5] else '—' }}</td>
+                <td class="nowrap">{{ kniha[6]|datum }}</td>
+                <td style="vertical-align:middle;">
+                    <div style="display:flex; gap:6px; align-items:center;">
+                        {% if kniha[4] == 'dostupna' %}
+                            <form action="/knihy/pujcit/{{ kniha[0] }}" method="POST" style="display:flex; gap:6px;">
+                                <select name="ctenar_id" required style="padding:4px 8px; border:1px solid #ddd; border-radius:6px; font-size:12px; max-width:110px;">
+                                    <option value="">-- Čtenář --</option>
+                                    {% for c in ctenari %}<option value="{{ c[0] }}">{{ c[1] }}</option>{% endfor %}
+                                </select>
+                                <button type="submit" class="btn btn-primary" style="font-size:12px; padding:4px 10px;">Půjčit</button>
+                            </form>
+                        {% else %}
+                            <a href="/vypujcky/vratit_knihu/{{ kniha[0] }}" class="btn btn-success">Vrátit</a>
+                            <span style="display:inline-block; width:110px;"></span>
+                        {% endif %}
+                        <a href="/knihy/smazat/{{ kniha[0] }}" class="btn btn-danger" onclick="return confirm('Smazat?')">Smazat</a>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" style="color:#aaa; text-align:center; padding:20px;">Žádné knihy nenalezeny</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="modal-overlay" id="modalKniha">
+    <div class="modal">
+        <h2>Přidat knihu</h2>
+        <form action="/knihy/pridat" method="POST">
+            <div class="modal-row"><label>Název:</label><input type="text" name="nazev" required autofocus></div>
+            <div class="modal-row"><label>Autor:</label><input type="text" name="autor" required></div>
+            <div class="modal-row"><label>Rok vydání:</label><input type="number" name="rok" placeholder="např. 2023"></div>
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-add">Uložit</button>
+                <button type="button" class="btn btn-gray" onclick="document.getElementById('modalKniha').classList.remove('open')">Zrušit</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

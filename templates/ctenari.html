@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Čtenáři</h1>
+<div class="card">
+    <div class="toolbar">
+        <form method="GET" action="/ctenari" style="display:flex; gap:8px;">
+            <input type="text" name="hledat" placeholder="Hledat jméno nebo email..." value="{{ hledat }}" style="width:260px; padding:8px 12px; border:1.5px solid #ddd; border-radius:7px; font-size:13px;">
+            <button type="submit" class="btn btn-primary">Hledat</button>
+            {% if hledat %}<a href="/ctenari" class="btn btn-gray">Zrušit</a>{% endif %}
+        </form>
+        <button class="btn btn-add" onclick="document.getElementById('modalCtenar').classList.add('open')">+ Přidat čtenáře</button>
+    </div>
+    <table>
+        <colgroup>
+            <col style="width:36px">
+            <col style="width:180px">
+            <col style="width:220px">
+            <col style="width:130px">
+            <col style="width:100px">
+            <col style="width:auto">
+            <col style="width:75px">
+        </colgroup>
+        <thead>
+            <tr><th>#</th><th>Jméno</th><th>Email</th><th>Telefon</th><th>Registrace</th><th>Půjčené knihy</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for ctenar in ctenari %}
+            <tr>
+                <td class="nowrap">{{ ctenar[0] }}</td>
+                <td class="nowrap">{{ ctenar[1] }}</td>
+                <td class="nowrap">{{ ctenar[2] }}</td>
+                <td class="nowrap">{{ ctenar[3] if ctenar[3] else '—' }}</td>
+                <td class="nowrap">{{ ctenar[4]|datum }}</td>
+                <td>
+                    {% if ctenar[5] %}
+                        {% for kniha in ctenar[5] %}
+                        <div style="display:flex; justify-content:space-between; gap:16px; padding:3px 0; border-bottom:1px solid #f5f5f5;">
+                            <span>📖 {{ kniha[0] }}</span>
+                            <span style="color:#e67e22; white-space:nowrap; font-size:12px;">do {{ kniha[1]|datum }}</span>
+                        </div>
+                        {% endfor %}
+                    {% else %}<span style="color:#aaa;">žádné</span>{% endif %}
+                </td>
+                <td class="nowrap"><a href="/ctenari/smazat/{{ ctenar[0] }}" class="btn btn-danger" onclick="return confirm('Smazat?')">Smazat</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" style="color:#aaa; text-align:center; padding:20px;">Žádní čtenáři nenalezeni</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="modal-overlay" id="modalCtenar">
+    <div class="modal">
+        <h2>Přidat čtenáře</h2>
+        <form action="/ctenari/pridat" method="POST">
+            <div class="modal-row"><label>Jméno:</label><input type="text" name="jmeno" required autofocus></div>
+            <div class="modal-row"><label>Email:</label><input type="email" name="email" required></div>
+            <div class="modal-row"><label>Telefon:</label><input type="text" name="telefon" placeholder="např. 777 123 456"></div>
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-add">Uložit</button>
+                <button type="button" class="btn btn-gray" onclick="document.getElementById('modalCtenar').classList.remove('open')">Zrušit</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

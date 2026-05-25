@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knihovna</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: sans-serif; background: #f0f2f5; color: #333; }
+        nav { background: #2c3e50; padding: 0 32px; display: flex; align-items: center; gap: 4px; }
+        nav .logo { color: white; font-weight: 700; font-size: 17px; margin-right: 24px; text-decoration: none; padding: 16px 0; }
+        nav a.tab { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 14px; font-weight: 600; padding: 16px 18px; border-bottom: 3px solid transparent; transition: all 0.15s; letter-spacing: 0.3px; }
+        nav a.tab:hover { color: white; background: rgba(255,255,255,0.07); }
+        nav a.tab.active { color: white; border-bottom: 3px solid #3498db; }
+        .container { width: 100%; padding: 28px 32px; }
+        h1 { font-size: 26px; font-weight: 700; margin-bottom: 22px; color: #1a2533; letter-spacing: -0.3px; }
+        .card { background: white; border-radius: 10px; padding: 22px; margin-bottom: 20px; box-shadow: 0 1px 6px rgba(0,0,0,0.07); }
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+        .stat { background: white; border-radius: 10px; padding: 18px; text-align: center; box-shadow: 0 1px 6px rgba(0,0,0,0.07); }
+        .stat .cislo { font-size: 34px; font-weight: 700; color: #2c3e50; }
+        .stat .popis { font-size: 13px; color: #888; margin-top: 4px; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
+        th { text-align: left; padding: 10px 12px; border-bottom: 2px solid #eee; color: #666; font-weight: 600; font-size: 13px; }
+        td { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+        td.nowrap { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        .btn { display: inline-block; padding: 8px 16px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; text-decoration: none; transition: opacity 0.15s; }
+        .btn-primary { background: #2c3e50; color: white; }
+        .btn-add { background: #3498db; color: white; font-size: 14px; padding: 9px 20px; letter-spacing: 0.2px; }
+        .btn-danger { background: #e74c3c; color: white; font-size: 12px; padding: 4px 10px; }
+        .btn-success { background: #27ae60; color: white; font-size: 12px; padding: 4px 10px; }
+        .btn-gray { background: #eee; color: #333; }
+        .btn:hover { opacity: 0.85; }
+        .modal-overlay { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.45); z-index: 100; align-items: center; justify-content: center; }
+        .modal-overlay.open { display: flex; }
+        .modal { background: white; border-radius: 12px; padding: 30px 34px; min-width: 400px; box-shadow: 0 8px 32px rgba(0,0,0,0.18); }
+        .modal h2 { font-size: 20px; font-weight: 700; margin-bottom: 22px; color: #1a2533; }
+        .modal-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 15px; }
+        .modal-row label { font-size: 13px; font-weight: 600; color: #555; }
+        .modal-row input, .modal-row select { padding: 9px 12px; border: 1.5px solid #ddd; border-radius: 7px; font-size: 14px; width: 100%; }
+        .modal-row input:focus, .modal-row select:focus { outline: none; border-color: #3498db; }
+        .modal-actions { display: flex; gap: 10px; margin-top: 22px; }
+        .search-wrap { display: flex; gap: 8px; align-items: center; margin-bottom: 18px; }
+        .search-wrap input { width: 280px; padding: 8px 12px; border: 1.5px solid #ddd; border-radius: 7px; font-size: 13px; }
+        .search-wrap input:focus { outline: none; border-color: #3498db; }
+        .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 12px; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="/" class="logo">📚 Knihovna</a>
+        <a href="/ctenari" class="tab {% if request.path.startswith('/ctenari') %}active{% endif %}">Čtenáři</a>
+        <a href="/knihy" class="tab {% if request.path.startswith('/knihy') %}active{% endif %}">Knihy</a>
+        <a href="/vypujcky" class="tab {% if request.path.startswith('/vypujcky') %}active{% endif %}">Historie</a>
+    </nav>
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

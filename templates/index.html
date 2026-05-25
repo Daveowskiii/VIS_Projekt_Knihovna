@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Přehled knihovny</h1>
+<div class="stats">
+    <div class="stat">
+        <div class="cislo">{{ stats.knihy }}</div>
+        <div class="popis">Knih celkem</div>
+    </div>
+    <div class="stat">
+        <div class="cislo">{{ stats.ctenari }}</div>
+        <div class="popis">Čtenářů</div>
+    </div>
+    <div class="stat">
+        <div class="cislo">{{ stats.vypujcky }}</div>
+        <div class="popis">Aktivních výpůjček</div>
+    </div>
+    <div class="stat" style="border: 2px solid {% if stats.po_terminu > 0 %}#e74c3c{% else %}#eee{% endif %}">
+        <div class="cislo" style="color: {% if stats.po_terminu > 0 %}#e74c3c{% else %}#2c3e50{% endif %}">{{ stats.po_terminu }}</div>
+        <div class="popis">Po termínu</div>
+    </div>
+</div>
+{% if po_terminu %}
+<div class="card" style="border-left: 4px solid #e74c3c;">
+    <h2 style="font-size:16px; margin-bottom:14px; color:#e74c3c;">⚠️ Výpůjčky po termínu</h2>
+    <table>
+        <colgroup>
+            <col style="width:20%"><col style="width:14%"><col style="width:24%">
+            <col style="width:12%"><col style="width:14%"><col style="width:12%">
+        </colgroup>
+        <thead>
+            <tr><th>Čtenář</th><th>Telefon</th><th>Kniha</th><th>Půjčeno</th><th>Dní po termínu</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for v in po_terminu %}
+            <tr>
+                <td class="nowrap">{{ v[1] }}</td>
+                <td class="nowrap">{{ v[2] if v[2] else '—' }}</td>
+                <td class="nowrap">{{ v[3] }}</td>
+                <td class="nowrap">{{ v[4]|datum }}</td>
+                <td style="color:#e74c3c; font-weight:600; vertical-align:middle;">{{ v[5] - 14 }} dní</td>
+                <td class="nowrap"><a href="/vypujcky/vratit/{{ v[0] }}" class="btn btn-success">Vrátit</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <p style="color:#27ae60; font-size:14px;">✅ Všechny výpůjčky jsou v pořádku, žádná není po termínu.</p>
+</div>
+{% endif %}
+{% endblock %}
